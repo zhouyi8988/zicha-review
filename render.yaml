@@ -1,0 +1,10 @@
+# Render 部署配置
+services:
+  - type: web
+    name: zicha-review
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: DEEPSEEK_API_KEY
+        sync: false
