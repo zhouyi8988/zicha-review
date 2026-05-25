@@ -14,22 +14,36 @@ import yaml
 def load_criteria(criteria_path: str | None = None) -> list[dict[str, Any]]:
     """加载审查指标"""
     if criteria_path is None:
-        criteria_path = Path(__file__).parent / "criteria.yaml"
+        # PyInstaller 打包后的路径
+        if getattr(sys, 'frozen', False):
+            base = Path(sys._MEIPASS)
+        else:
+            base = Path(__file__).parent
+        criteria_path = base / "criteria.yaml"
     with open(criteria_path, encoding="utf-8") as f:
         data = yaml.safe_load(f)
     return data["criteria"]
 
 
 def get_api_key() -> str:
-    """从 Hermes 配置文件获取 DeepSeek API key"""
-    env_path = Path.home() / ".hermes" / ".env"
+    """获取 DeepSeek API key"""
+    # 优先使用环境变量
+    key = os.environ.get("DEEPSEEK_API_KEY", "")
+    if key:
+        return key
+    # 再尝试 .env 文件（EXE 同目录）
+    env_path = Path(sys.executable).parent / ".env" if getattr(sys, 'frozen', False) else Path.home() / ".hermes" / ".env"
     if env_path.exists():
         with open(env_path) as f:
             for line in f:
                 line = line.strip()
                 if line.startswith("DEEPSEEK_API_KEY=") and not line.startswith("#"):
                     return line.split("=", 1)[1].strip().strip('"').strip("'")
-    raise RuntimeError("未找到 DEEPSEEK_API_KEY，请检查 ~/.hermes/.env")
+    raise RuntimeError(
+        "未找到 DEEPSEEK_API_KEY！\n"
+        "请在 EXE 同目录创建 .env 文件，内容: DEEPSEEK_API_KEY=你的key\n"
+        "或设置环境变量: set DEEPSEEK_API_KEY=你的key"
+    )
 
 
 def build_prompt(criteria: list[dict], doc_text: str) -> str:
