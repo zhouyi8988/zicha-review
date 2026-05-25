@@ -161,6 +161,7 @@ def analyze_document(
     doc_text: str,
     criteria_path: str | None = None,
     model: str = "deepseek-chat",
+    api_key: str | None = None,
 ) -> dict[str, Any]:
     """
     对制度文档进行完整分析。
@@ -175,7 +176,8 @@ def analyze_document(
         }
     """
     criteria = load_criteria(criteria_path)
-    api_key = get_api_key()
+    if api_key is None:
+        api_key = get_api_key()
 
     print(f"📄 文档长度: {len(doc_text)} 字符")
     print(f"📋 审查指标: {len(criteria)} 项")
